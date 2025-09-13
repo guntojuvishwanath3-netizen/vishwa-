@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🌈 Student Wellness Monitor</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap');
+
+    :root {
+      --color-very-happy: #4caf50;
+      --color-happy: #8bc34a;
+      --color-neutral: #ffeb3b;
+      --color-sad: #ff9800;
+      --color-very-sad: #f44336;
+
+      --color-bg-dark: #121217;
+      --color-bg-light: #f5f7ff;
+      --color-text-dark: #e0e0e0;
+      --color-text-light: #222;
+
+      --transition: 0.3s ease-in-out;
+    }
+
+    /* Dark theme by default */
+    body {
+      margin: 0; padding: 0;
+      background: #112;
+      color: var(--color-text-dark);
+      font-family: 'Quicksand', sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.light {
+      background: var(--color-bg-light);
+      color: var(--color-text-light);
+    }
+
+    /* Subtle animated stars background for calm effect */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: radial-gradient(circle, #cdeaff 2px, transparent 2px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      animation: twinkle 7s infinite alternate;
+      opacity: 0.25;
+      z-index: 0;
+    }
+
+    @keyframes twinkle {
+      0%, 100% {opacity: 0.2;}
+      50% {opacity: 0.5;}
+    }
+
+    header {
+      text-align: center;
+      font-weight: 700;
+      font-size: 2.5rem;
+      padding: 24px 12px;
+      position: relative;
+      z-index: 10;
+      user-select: none;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 8px #448cffaa;
+      color: #82b1ff;
+    }
+
+    main {
+      flex: 1;
+      max-width: 720px;
+      margin: 0 auto 48px;
+      background: rgba(30, 35, 52, 0.85);
+      border-radius: 25px;
+      padding: 36px 48px;
+      box-shadow: 0 12px 28px rgb(15 30 70 / 0.7);
+      backdrop-filter: blur(14px);
+      position: relative;
+      z-index: 5;
+      transition: background 0.5s;
+    }
+
+    body.light main {
+      background: rgba(255 255 255 / 0.95);
+      box-shadow: 0 12px 28px rgb(50 50 50 / 0.15);
+      color: var(--color-text-light);
+    }
+
+    h2 {
+      text-align: center;
+      font-weight: 700;
+      font-size: 2rem;
+      margin-bottom: 14px;
+      color: inherit;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 1.2rem;
+      display: block;
+      margin-bottom: 10px;
+      user-select: none;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1.2rem;
+      border-radius: 15px;
+      border: none;
+      outline-offset: 3px;
+      transition: box-shadow var(--transition);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    select {
+      background: var(--color-bg-light);
+      color: var(--color-text-light);
+      box-shadow: inset 0 4px 8px rgb(0 0 0 / 0.15);
+      cursor: pointer;
+    }
+
+    body.dark select {
+      background: #22293f;
+      color: var(--color-text-dark);
+    }
+
+    select:focus {
+      box-shadow: 0 0 18px #71b7ffaa;
+      outline: none;
+    }
+
+    button {
+      margin-top: 20px;
+      cursor: pointer;
+      background: #5588ff;
+      color: white;
+      box-shadow: 0 8px 20px rgb(85 136 255 / 0.7);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    button:hover, button:focus-visible {
+      background: #3566db;
+      box-shadow: 0 10px 28px #334d9bcc;
+      outline-color: #a0b6ff;
+    }
+    button:disabled {
+      background: #a0aaffaa;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    #recommendation {
+      margin-top: 34px;
+      font-weight: 600;
+      font-style: italic;
+      font-size: 1.2rem;
+      padding: 22px 28px;
+      border-left: 6px solid transparent;
+      border-radius: 12px;
+      box-shadow: 0 0 40px rgb(85 140 255 / 0.12);
+      user-select: text;
+      min-height: 72px;
+      line-height: 1.3;
+      transition: border-color 0.4s ease;
+    }
+
+    #recommendation.very_happy { border-color: var(--color-very-happy);}
+    #recommendation.happy { border-color: var(--color-happy);}
+    #recommendation.neutral { border-color: var(--color-neutral);}
+    #recommendation.sad { border-color: var(--color-sad);}
+    #recommendation.very_sad { border-color: var(--color-very-sad);}
+
+    #emojiDisplay {
+      font-size: 6rem;
+      text-align: center;
+      filter: drop-shadow(0 0 3px rgba(0,0,0,0.3));
+      user-select: none;
+      margin-top: 18px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    .very_happy { color: var(--color-very-happy);}
+    .happy { color: var(--color-happy);}
+    .neutral { color: var(--color-neutral);}
+    .sad { color: var(--color-sad);}
+    .very_sad { color: var(--color-very-sad);}
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    #motivationQuote {
+      font-style: italic;
+      font-size: 1.15rem;
+      text-align: center;
+      color: #adccffdd;
+      margin-top: 10px;
+      min-height: 52px;
+      user-select: none;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #streakContainer {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #aadcff;
+      user-select: none;
+    }
+
+    #streakBar {
+      width: 100%;
+      height: 12px;
+      background: rgba(255 255 255 / 0.2);
+      border-radius: 8px;
+      margin-top: 10px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(255 255 255 / 0.3);
+      max-width: 350px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #streakProgress {
+      height: 100%;
+      background: #4caf50;
+      width: 0%;
+      border-radius: 8px 0 0 8px;
+      transition: width 0.5s ease;
+    }
+
+    #moodChartContainer {
+      margin-top: 44px;
+      user-select: none;
+      max-width: 650px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    canvas {
+      background: rgba(255 255 255 / 0.06);
+      border-radius: 14px;
+      box-shadow: 0 6px 15px rgb(0 0 0 / 0.15);
+    }
+
+    #modeToggle {
+      position: fixed;
+      top: 18px;
+      right: 24px;
+      background: #3f51b5dd;
+      border-radius: 24px;
+      width: 56px;
+      height: 56px;
+      cursor: pointer;
+      box-shadow: 0 3px 12px #384ba8cc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.4s ease;
+      z-index: 15;
+      user-select: none;
+    }
+    #modeToggle:hover {
+      background: #5c77e3cc;
+    }
+    #modeToggle svg {
+      fill: white;
+      width: 28px; height: 28px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+  </style>
+</head>
+<body>
+  <header>🌈 Student Wellness Monitor</header>
+
+  <main>
+    <section aria-label="Daily mood check-in form" id="checkinSection">
+      <h2>Daily Mood Check-In</h2>
+      <label for="moodSelect">How do you feel today?</label>
+      <select id="moodSelect" aria-required="true" aria-label="Select your mood">
+        <option value="" disabled selected>Select your mood</option>
+        <option value="very_happy">😊 Very Happy</option>
+        <option value="happy">🙂 Happy</option>
+        <option value="neutral">😐 Neutral</option>
+        <option value="sad">☹ Sad</option>
+        <option value="very_sad">😭 Very Sad</option>
+      </select>
+      <button type="button" id="submitBtn" aria-label="Submit today's mood" disabled>Submit</button>
+
+      <div id="emojiDisplay" aria-live="polite" aria-atomic="true" role="img" aria-label="Mood Emoji"></div>
+      <div id="motivationQuote" aria-live="polite" aria-atomic="true"></div>
+      <div id="recommendation" role="region" aria-live="polite" style="display:none;"></div>
+      <div id="streakContainer" aria-live="polite" aria-atomic="true"></div>
+      <div id="streakBar" aria-hidden="true"><div id="streakProgress"></div></div>
+    </section>
+
+    <section id="moodChartContainer" aria-label="Mood trend graph" style="display:none;">
+      <h2>Mood Trend (Last 7 Days)</h2>
+      <canvas id="moodChart" height="150" aria-label="Mood trend bar chart"></canvas>
+    </section>
+  </main>
+
+  <div id="modeToggle" aria-label="Toggle dark light mode" role="button" tabindex="0" title="Toggle Dark/Light Mode" >
+    <svg viewBox="0 0 24 24" role="img" aria-hidden="true" >
+      <path d="M12 3.1a7 7 0 1 0 7 7c0-3.87-3.13-7-7-7Zm0 12a5 5 0 1 1 0-10c2.94 0 5.32 2.53 4.68 5.45a.5.5 0 0 0 .57.63c1.26-.13 2.33-1.29 2.33-2.85a7 7 0 1 1-7 7Z"/>
+    </svg>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    (() => {
+      const moodMap = {
+        very_happy: {score: 5, color: 'var(--color-very-happy)', emoji: '😊', text: 'Keep up the great mood! Continue positive activities.', quotes: ['“Happiness is a direction, not a place.” — Sydney J. Harris', '“Every day may not be good, but there is something good in every day.” — Alice Morse Earle']},
+        happy: {score: 4, color: 'var(--color-happy)', emoji: '🙂', text: 'Good job! Try practicing gratitude and mindfulness.', quotes: ['“Happiness depends upon ourselves.” — Aristotle', '“Count your age by friends, not years.” — John Lennon']},
+        neutral: {score: 3, color: 'var(--color-neutral)', emoji: '😐', text: 'Stay balanced. Take breaks and do light exercise.', quotes: ['“Life isn’t about waiting for the storm to pass…” — Unknown', '“Balance is not something you find, it’s something you create.” — Jana Kingsford']},
+        sad: {score: 2, color: 'var(--color-sad)', emoji: '☹', text: 'It’s okay to feel down. Reach out to friends or do a relaxing hobby.', quotes: ['“Sometimes you just need a break.” — Unknown', '“Tough times never last, but tough people do.” — Robert H. Schuller']},
+        very_sad: {score: 1, color: 'var(--color-very-sad)', emoji: '😭', text: 'Consider talking to a counselor or trusted person for support.', quotes: ['“You are stronger than you think.” — Unknown', '“Healing takes time, and asking for help is a courageous step.” — Mariska Hargitay']}
+      };
+
+      const moodHistoryKey = 'studentMoodHistory';
+      const streakKey = 'moodStreak';
+
+      const moodSelect = document.getElementById('moodSelect');
+      const submitBtn = document.getElementById('submitBtn');
+      const recommendationDiv = document.getElementById('recommendation');
+      const emojiDisplay = document.getElementById('emojiDisplay');
+      const motivationQuote = document.getElementById('motivationQuote');
+      const streakContainer = document.getElementById('streakContainer');
+      const streakProgress = document.getElementById('streakProgress');
+      let moodChartInstance = null;
+
+      // Mode toggle
+      const body = document.body;
+      const modeToggle = document.getElementById('modeToggle');
+      function setMode(dark=true) {
+        if(dark) body.classList.remove('light'); else body.classList.add('light');
+        localStorage.setItem('mode', dark ? 'dark' : 'light');
+      }
+      modeToggle.onclick = () => {
+        setMode(body.classList.contains('light'));
+        updateChartColors();
+      };
+      modeToggle.onkeydown = (e) => {
+        if(e.key==='Enter'||e.key===' ') {
+          e.preventDefault();
+          modeToggle.onclick();
+        }
+      };
+      // Restore mode
+      (() => {
+        const savedMode = localStorage.getItem('mode') || 'dark';
+        setMode(savedMode === 'dark');
+      })();
+
+      // Load mood history from localStorage
+      function getMoodHistory() {
+        const history = localStorage.getItem(moodHistoryKey);
+        return history ? JSON.parse(history) : [];
+      }
+
+      function saveMood(mood) {
+        let history = getMoodHistory();
+        const today = new Date().toISOString().split('T')[0];
+        // Remove today's previous entry (if any)
+        history = history.filter(entry => entry.date !== today);
+        history.push({date: today, mood});
+        if(history.length > 7) history.shift();
+        localStorage.setItem(moodHistoryKey, JSON.stringify(history));
+        updateStreak(history);
+      }
+
+      function updateStreak(history) {
+        if(history.length === 0) {
+          streakContainer.textContent = "No streak yet. Start today!";
+          streakProgress.style.width = '0%';
+          return;
+        }
+        // Calculate consecutive day streak (from latest backward)
+        let streak = 1;
+        for(let i = history.length-1; i > 0; i--) {
+          const dayDiff = (new Date(history[i].date) - new Date(history[i-1].date)) / (1000*60*60*24);
+          if(dayDiff === 1) streak++;
+          else break;
+        }
+        localStorage.setItem(streakKey, streak);
+        streakContainer.textContent = 🌟 Your current mood check-in streak: ${streak} day${streak > 1 ? 's' : ''};
+        const percent = Math.min((streak/7)*100, 100);
+        streakProgress.style.width = percent + '%';
+      }
+
+      function displayRecommendation(mood) {
+        recommendationDiv.style.display = 'block';
+        recommendationDiv.className = mood;
+        recommendationDiv.textContent = moodMap[mood].text;
+        emojiDisplay.textContent = moodMap[mood].emoji;
+        emojiDisplay.className = mood;
+        // Show random motivational quote
+        const quotes = moodMap[mood].quotes;
+        motivationQuote.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+      }
+
+      function updateMoodChart() {
+        const history = getMoodHistory();
+        if(history.length === 0) {
+          document.getElementById('moodChartContainer').style.display = 'none';
+          return;
+        }
+        const ctx = document.getElementById('moodChart').getContext('2d');
+        document.getElementById('moodChartContainer').style.display = 'block';
+        const sorted = history.sort((a,b) => new Date(a.date) - new Date(b.date));
+        const labels = sorted.map(e => e.date);
+        const dataPoints = sorted.map(e => moodMap[e.mood].score);
+        const bgColors = sorted.map(e => moodMap[e.mood].color);
+
+        if(moodChartInstance) moodChartInstance.destroy();
+
+        const isDark = !body.classList.contains('light');
+
+        moodChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Mood Score (1-5)',
+              data: dataPoints,
+              backgroundColor: bgColors,
+              borderRadius: 12,
+              borderSkipped: false,
+              barPercentage: 0.66,
+              maxBarThickness: 60
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 900, easing: 'easeOutQuart' },
+            scales: {
+              y: {
+                min: 0,
+                max: 5,
+                ticks: {
+                  stepSize: 1,
+                  color: isDark ? '#e0e0e0' : '#222',
+                  font: {
+                    weight: 600,
+                    size: 14
+                  }
+                },
+                grid: {
+                  color: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
+                  borderColor: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.25)'
+                }
+              },
+              x: {
+                ticks: {
+                  color: isDark ? '#d0d8ff' : '#333',
+                  font: {
+                    weight: 600,
+                    size: 14
+                  }
+                },
+                grid: { display: false }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: isDark ? '#2f3b77' : '#f3f4ff',
+                titleColor: isDark ? '#9bb4ff' : '#444',
+                bodyColor: isDark ? '#e0e0e0' : '#222',
+                borderColor: isDark ? '#5199ff' : '#94a2ff',
+                borderWidth: 1,
+                padding: 14,
+                cornerRadius: 8,
+                callbacks: {
+                  label: (ctx) => {
+                    const moodScore = ctx.parsed.y;
+                    const moodKey = Object.keys(moodMap).find(k => moodMap[k].score === moodScore);
+                    return moodKey ? moodMap[moodKey].text : '';
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Event listeners
+      moodSelect.addEventListener('change', () => {
+        submitBtn.disabled = moodSelect.value === "";
+      });
+
+      submitBtn.addEventListener('click', () => {
+        const mood = moodSelect.value;
+        if(!mood) return;
+        saveMood(mood);
+        displayRecommendation(mood);
+        moodSelect.value = "";
+        submitBtn.disabled = true;
+        updateMoodChart();
+      });
+
+      // Initialize UI on load
+      window.addEventListener('load', () => {
+        updateMoodChart();
+        submitBtn.disabled = true;
+        // Show last mood recommendation if any
+        const history = getMoodHistory();
+        if(history.length) {
+          displayRecommendation(history[history.length - 1].mood);
+          updateStreak(history);
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>
